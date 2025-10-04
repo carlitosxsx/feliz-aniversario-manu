@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>aniversário da manu</title>
+  <link rel="shortcut icon" href="imgs/manu-icon.png" type="image/x-icon">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: #fff;
+    }
+
+    /* Grade de fundo para as fotos */
+    .background-grid {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      z-index: -1;
+    }
+
+    .background-grid div {
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.8);
+    }
+
+    /* Caixa central pulsando */
+    .center-box {
+      background-color: #ffc0cb;
+      padding: 40px 60px;
+      border-radius: 25px;
+      text-align: center;
+      animation: pulse 2s infinite;
+      box-shadow: 0px 0px 25px rgba(255, 192, 203, 0.7);
+    }
+
+    .center-box h1 {
+      margin: 0;
+      font-size: 2.5em;
+      color: #fff;
+      text-shadow: 1px 1px 3px #888;
+    }
+
+    .center-box p {
+      margin-top: 15px;
+      font-size: 1.3em;
+      color: #fffaf0;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    /* Confetes */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 14px;
+      background-color: red;
+      opacity: 0.8;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+  </style>
+</head>
+<body>
+
+    <!-- Fundo com 12 imagens -->
+    <div class="background-grid">
+    <div style="background-image: url(imgs/manu-carlos-1.jpg);"></div>
+    <div style="background-image: url(imgs/manu-crianca-3.jpg);"></div>
+    <div style="background-image: url(imgs/twice-1.jpg);"></div>
+    <div style="background-image: url(imgs/manu-crianca-4.jpg);"></div>
+    <div style="background-image: url(imgs/twice-2.jpg);"></div>
+    <div style="background-image: url(imgs/manu-adulta-2.jpg);"></div>
+    <div style="background-image: url(imgs/manu-crianca-6.jpg);"></div>
+    <div style="background-image: url(imgs/manu-adulta-3.jpg);"></div>
+    <div style="background-image: url(imgs/manu-crianca-1.jpg);"></div>
+    <div style="background-image: url(imgs/manu-carlos-2.jpg);"></div>
+    <div style="background-image: url(imgs/manu-adulta-1.jpg);"></div>
+    <div style="background-image: url(imgs/twice-3.webp);"></div>
+    </div>
+
+    <!-- Caixa central -->
+    <div class="center-box">
+        <h1>feliz aniversário, primuxa!</h1>
+        <p>que seus dias sejam cheios de sorrisos, amor e, claro, muito twice! 💖</p>
+    </div>
+
+    <!-- Música -->
+    <audio autoplay loop>
+        <source src="song/TWICE - TWICE SONG, 트와이스 - 트와이스송 오빠생각 [YdeeXDO--cs].mp3" type="audio/mpeg">
+        Seu navegador não suporta áudio HTML5.
+    </audio>
+
+    <script>
+        // Gerar confetes aleatórios
+        function createConfetti() {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        document.body.appendChild(confetti);
+
+        // posição inicial aleatória
+        confetti.style.left = Math.random() * window.innerWidth + 'px';
+
+        // cor aleatória
+        const colors = ['#ff0', '#0f0', '#0ff', '#f0f', '#f00', '#00f', '#ffa500', '#800080'];
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+        // duração aleatória
+        const duration = Math.random() * 3 + 2; 
+        confetti.style.animationDuration = duration + 's';
+
+        // remover depois de cair
+        setTimeout(() => {
+            confetti.remove();
+        }, duration * 1000);
+        }
+
+        // Criar confetes continuamente
+        setInterval(createConfetti, 200);
+    </script>
+</body>
+</html>
