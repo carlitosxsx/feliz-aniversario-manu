@@ -81,6 +81,49 @@
         transform: translateY(110vh) rotate(360deg);
       }
     }
+    #play-toggle {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #ffd6e0 0%, #ffc0cb 100%);
+      border: none;
+      border-radius: 50%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18), inset 0 -3px 6px rgba(0,0,0,0.06);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease;
+      z-index: 9999;
+      padding: 0;
+      outline: none;
+    }
+
+    #play-toggle:focus {
+      box-shadow: 0 0 0 4px rgba(255,192,203,0.25), 0 8px 20px rgba(0,0,0,0.18);
+    }
+
+    #play-toggle:hover { transform: translateY(-3px) scale(1.02); }
+
+    /* Ícones (um por vez) */
+    #play-toggle .icon { fill: white; transition: opacity .18s ease, transform .18s ease; position: absolute; }
+    #play-toggle .icon-play  { opacity: 1; transform: scale(1); }
+    #play-toggle .icon-pause { opacity: 0; transform: scale(0.8); }
+
+    /* Quando tocando (aria-pressed="true") mostra pause */
+    #play-toggle[aria-pressed="true"] .icon-play  { opacity: 0; transform: scale(0.8); }
+    #play-toggle[aria-pressed="true"] .icon-pause { opacity: 1; transform: scale(1); }
+
+    /* Sutileza de pulso discreto */
+    @keyframes soft-pulse {
+      0% { box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+      50% { box-shadow: 0 14px 30px rgba(0,0,0,0.12); transform: translateY(-2px); }
+      100% { box-shadow: 0 8px 20px rgba(0,0,0,0.18); transform: translateY(0); }
+    }
+    #play-toggle { animation: none; }
+    #play-toggle[data-animate="true"] { animation: soft-pulse 3s ease-in-out infinite; }
   </style>
 </head>
 <body>
@@ -107,38 +150,84 @@
         <p>que seus dias sejam cheios de sorrisos, amor e, claro, muito twice! 💖</p>
     </div>
 
+    <!-- HTML: botão toggle (cole dentro do <body>) -->
+    <button id="play-toggle" aria-pressed="false" aria-label="Tocar música" title="Tocar / Pausar música">
+      <!-- Ícone Play -->
+      <svg class="icon icon-play" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 2.7v18.6L19 12 4 2.7z" />
+      </svg>
+      <!-- Ícone Pause -->
+      <svg class="icon icon-pause" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
+      </svg>
+    </button>
+
     <!-- Música -->
-    <audio autoplay loop>
+    <audio id="bg-music" loop>
         <source src="song/TWICE - TWICE SONG, 트와이스 - 트와이스송 오빠생각 [YdeeXDO--cs].mp3" type="audio/mpeg">
         Seu navegador não suporta áudio HTML5.
     </audio>
 
-    <script>
+<script>
         // Gerar confetes aleatórios
         function createConfetti() {
-        const confetti = document.createElement('div');
-        confetti.classList.add('confetti');
-        document.body.appendChild(confetti);
+          const confetti = document.createElement('div');
+          confetti.classList.add('confetti');
+          document.body.appendChild(confetti);
 
-        // posição inicial aleatória
-        confetti.style.left = Math.random() * window.innerWidth + 'px';
+          // posição inicial aleatória
+          confetti.style.left = Math.random() * window.innerWidth + 'px';
 
-        // cor aleatória
-        const colors = ['#ff0', '#0f0', '#0ff', '#f0f', '#f00', '#00f', '#ffa500', '#800080'];
-        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          // cor aleatória
+          const colors = ['#ff0', '#0f0', '#0ff', '#f0f', '#f00', '#00f', '#ffa500', '#800080'];
+          confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
 
-        // duração aleatória
-        const duration = Math.random() * 3 + 2; 
-        confetti.style.animationDuration = duration + 's';
+          // duração aleatória
+          const duration = Math.random() * 3 + 2; 
+          confetti.style.animationDuration = duration + 's';
 
-        // remover depois de cair
-        setTimeout(() => {
-            confetti.remove();
-        }, duration * 1000);
+          // remover depois de cair
+          setTimeout(() => {
+              confetti.remove();
+          }, duration * 1000);
         }
 
         // Criar confetes continuamente
-        setInterval(createConfetti, 200);
+        setInterval(createConfetti, 200);        
+
+        // Controle do botão de música
+        (function () {
+          const music = document.getElementById('bg-music');
+          const btn = document.getElementById('play-toggle');
+
+          if (!music || !btn) return;
+
+          function isPlaying(audio) {
+            return audio && !audio.paused && !audio.ended;
+          }
+
+          function updateButtonState(playing) {
+            btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+            btn.setAttribute('data-animate', playing ? 'true' : 'false');
+          }
+
+          btn.addEventListener('click', async () => {
+            try {
+              if (isPlaying(music)) {
+                music.pause();
+                updateButtonState(false);
+              } else {
+                await music.play();
+                updateButtonState(true);
+              }
+            } catch (err) {
+              console.error('Erro ao reproduzir áudio:', err);
+            }
+          });
+
+          // Garante que o botão reflita o estado inicial
+          updateButtonState(false);
+        })();
     </script>
 </body>
 </html>
